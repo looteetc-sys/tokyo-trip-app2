@@ -1,0 +1,750 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2639
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;\f1\fnil\fcharset136 PingFangTC-Regular;\f2\fnil\fcharset0 AppleColorEmoji;
+\f3\fnil\fcharset77 ZapfDingbatsITC;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="zh-Hant">\
+<head>\
+    <meta charset="UTF-8">\
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">\
+    <title>
+\f1 \'aa\'46\'a8\'ca\'ae\'c8\'b5\'7b
+\f0  (
+\f1 \'a7\'4b
+\f0 API
+\f1 \'aa\'a9
+\f0 ) - 
+\f1 \'a4\'77\'ad\'d7\'b4\'5f
+\f0 </title>\
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>\
+    <script src="https://cdn.tailwindcss.com"></script>\
+    \
+    <style>\
+        /* 
+\f1 \'a4\'e9\'a8\'74\'b7\'a5\'c2\'b2\'b0\'74\'a6\'e2
+\f0  */\
+        :root \{\
+            --color-primary: #fef3c7; /* 
+\f1 \'b2\'48\'a5\'a4\'aa\'6f\'b6\'c0
+\f0  */\
+            --color-secondary: #fcd34d; /* 
+\f1 \'b5\'5b\'ac\'c4\'aa\'f7
+\f0  */\
+            --color-text: #4b5563; /* 
+\f1 \'b2\'60\'a6\'c7
+\f0  */\
+            --color-bg: #fffbeb; /* 
+\f1 \'b7\'a5\'b2\'4c\'a6\'cc\'a5\'d5
+\f0  */\
+            --color-accent: #d97706; /* 
+\f1 \'b5\'4a\'bf\'7d\'a6\'e2
+\f0  */\
+        \}\
+\
+        body \{\
+            background-color: #f3f4f6;\
+            color: var(--color-text);\
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;\
+            -webkit-tap-highlight-color: transparent;\
+        \}\
+\
+        /* 
+\f1 \'bc\'d2\'c0\'c0
+\f0  App 
+\f1 \'ae\'65\'be\'b9
+\f0  */\
+        #app-container \{\
+            max-width: 450px;\
+            margin: 0 auto;\
+            min-height: 100vh;\
+            background-color: var(--color-bg);\
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);\
+            position: relative;\
+            display: flex;\
+            flex-direction: column;\
+        \}\
+\
+        /* 
+\f1 \'c1\'f4\'c2\'c3\'b1\'b2\'b6\'62
+\f0  */\
+        .hide-scrollbar \{\
+            -ms-overflow-style: none;\
+            scrollbar-width: none;\
+        \}\
+        .hide-scrollbar::-webkit-scrollbar \{\
+            display: none;\
+        \}\
+\
+        /* 
+\f1 \'a5\'64\'a4\'f9\'bc\'cb\'a6\'a1
+\f0  */\
+        .card \{\
+            background: white;\
+            border-radius: 16px;\
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);\
+            transition: transform 0.2s active 0.1s;\
+        \}\
+        .card:active \{\
+            transform: scale(0.98);\
+        \}\
+\
+        /* 
+\f1 \'ab\'f6\'b6\'73\'bc\'cb\'a6\'a1
+\f0  */\
+        .btn-nav \{\
+            background-color: var(--color-primary);\
+            color: var(--color-accent);\
+            font-weight: bold;\
+            padding: 0.5rem 1rem;\
+            border-radius: 9999px;\
+            display: inline-flex;\
+            align-items: center;\
+            font-size: 0.875rem;\
+        \}\
+    </style>\
+</head>\
+<body>\
+\
+<div id="app-container">\
+    <div id="app" class="flex flex-col h-full">\
+        \
+        <header class="p-4 bg-white/80 backdrop-blur-md sticky top-0 z-20 shadow-sm">\
+            <h1 class="text-lg font-bold text-center text-amber-600 tracking-widest">TOKYO TRIP 2025</h1>\
+            \
+            <div class="mt-3 flex overflow-x-auto hide-scrollbar space-x-3 pb-2 px-1">\
+                <button \
+                    v-for="(day, index) in itinerary" \
+                    :key="index"\
+                    @click="currentDayIndex = index"\
+                    :class="[\
+                        'flex-shrink-0 px-4 py-2 text-sm rounded-xl transition-all duration-300 border',\
+                        currentDayIndex === index \
+                            ? 'bg-amber-400 text-white border-amber-400 shadow-md transform scale-105' \
+                            : 'bg-white text-gray-500 border-gray-100'\
+                    ]"\
+                >\
+                    <div class="text-xs opacity-80">Day \{\{ index + 1 \}\}</div>\
+                    <div class="font-bold">\{\{ day.shortDate \}\}</div>\
+                </button>\
+            </div>\
+        </header>\
+\
+        <main class="flex-grow p-4 pb-24 space-y-5 overflow-y-auto">\
+            \
+            <div v-if="currentTab === 'schedule'" class="space-y-4 animate-fade-in">\
+                <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100">\
+                    <span class="text-xs font-bold text-amber-600 bg-amber-200 px-2 py-1 rounded-md">THEME</span>\
+                    <h2 class="text-lg font-bold mt-2 text-gray-800">\{\{ currentDay.theme \}\}</h2>\
+                    <p class="text-sm text-gray-600 mt-2 leading-relaxed">
+\f2 \uc0\u55357 \u56481 
+\f0  \{\{ currentDay.tips \}\}</p>\
+                </div>\
+\
+                <div v-for="(item, index) in currentDay.schedule" :key="index" class="card p-4 relative overflow-hidden">\
+                    <div class="flex justify-between items-start">\
+                        <div class="flex flex-col">\
+                            <span class="text-xs font-mono text-gray-400 mb-1 bg-gray-50 inline-block px-2 py-0.5 rounded">\{\{ item.time \}\}</span>\
+                            <h3 class="font-bold text-lg text-gray-800">\{\{ item.title \}\}</h3>\
+                        </div>\
+                        <div class="flex flex-col items-end space-y-2">\
+                             <div class="text-center">\
+                                <span class="text-2xl">\{\{ getWeatherIcon(item.weather) \}\}</span>\
+                                <span class="text-xs block text-gray-400">\{\{ item.weather \}\}</span>\
+                            </div>\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="mt-3 flex justify-between items-end">\
+                        <p class="text-sm text-gray-500 flex-1 pr-2">\{\{ item.note \}\}</p>\
+                        <button @click="openGoogleMaps(item.location)" class="btn-nav shadow-sm active:bg-amber-200">\
+                            <span class="mr-1">
+\f2 \uc0\u55357 \u56525 
+\f0 </span> 
+\f1 \'be\'c9\'af\'e8
+\f0 \
+                        </button>\
+                    </div>\
+                </div>\
+\
+                 <div class="mt-6">\
+                    <h3 class="text-sm font-bold text-gray-400 mb-2 uppercase tracking-wide">
+\f1 \'b3\'c6\'a5\'ce\'a4\'e8\'ae\'d7
+\f0  / Backups</h3>\
+                    <div class="flex flex-wrap gap-2">\
+                        <span v-for="backup in currentDay.backups" :key="backup" class="px-3 py-1 bg-white border border-gray-200 rounded-full text-sm text-gray-600">\
+                            \{\{ backup \}\}\
+                        </span>\
+                    </div>\
+                </div>\
+            </div>\
+\
+            <div v-if="currentTab === 'finance'" class="space-y-4">\
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">\
+                    <h2 class="font-bold text-gray-800 mb-4 border-b pb-2">
+\f2 \uc0\u55357 \u56500 
+\f0  
+\f1 \'b6\'d7\'b2\'76\'b4\'ab\'ba\'e2\'be\'b9
+\f0 </h2>\
+                    <div class="flex items-center space-x-2">\
+                        <input type="number" v-model="jpyInput" placeholder="
+\f1 \'bf\'e9\'a4\'4a\'a4\'e9\'b9\'f4
+\f0 " class="w-full bg-gray-50 p-3 rounded-xl border-none focus:ring-2 focus:ring-amber-300 outline-none text-lg">\
+                        <span class="text-gray-400">
+\f3 \uc0\u10140 
+\f0 </span>\
+                        <div class="w-full bg-amber-50 p-3 rounded-xl text-right text-lg font-bold text-amber-700">\
+                            $\{\{ convertedHKD \}\}\
+                        </div>\
+                    </div>\
+                    <p class="text-xs text-right text-gray-400 mt-2">
+\f1 \'b6\'d7\'b2\'76\'b3\'5d\'a9\'77
+\f0 : 0.052</p>\
+                </div>\
+\
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">\
+                    <h2 class="font-bold text-gray-800 mb-4 flex justify-between items-center">\
+                        <span>
+\f2 \uc0\u55357 \u56541 
+\f0  
+\f1 \'a4\'e4\'a5\'58\'ac\'f6\'bf\'fd
+\f0 </span>\
+                        <span class="text-sm text-red-500">
+\f1 \'c1\'60\'ad\'70
+\f0 : $\{\{ totalExpense \}\} HKD</span>\
+                    </h2>\
+                    <ul class="space-y-3 max-h-60 overflow-y-auto">\
+                        <li v-for="(exp, i) in expenses" :key="i" class="flex justify-between text-sm border-b border-gray-50 pb-2">\
+                            <span>\{\{ exp.desc \}\}</span>\
+                            <span class="font-mono">\{\{ exp.currency \}\} \{\{ exp.amt \}\}</span>\
+                        </li>\
+                    </ul>\
+                    <button @click="addExpense" class="w-full mt-4 bg-gray-800 text-white py-3 rounded-xl font-bold active:scale-95 transition-transform">\
+                        + 
+\f1 \'b7\'73\'bc\'57\'a4\'e4\'a5\'58
+\f0 \
+                    </button>\
+                </div>\
+            </div>\
+\
+            <div v-if="currentTab === 'map'" class="space-y-4">\
+                <div class="bg-gradient-to-r from-orange-400 to-amber-500 p-5 rounded-2xl text-white shadow-lg">\
+                    <h2 class="font-bold text-xl mb-1">Hermes 
+\f1 \'ac\'bc\'c2\'79\'a6\'61\'b9\'cf
+\f0 </h2>\
+                    <p class="text-orange-100 text-sm">
+\f1 \'c2\'49\'c0\'bb\'ab\'f6\'b6\'73\'aa\'bd\'b1\'b5\'b6\'7d\'b1\'d2
+\f0  Google Maps 
+\f1 \'be\'c9\'af\'e8
+\f0 </p>\
+                </div>\
+\
+                <div v-for="store in hermesStores" :key="store.name" class="card p-4 border-l-4 border-orange-400">\
+                    <div class="flex justify-between items-center">\
+                        <div>\
+                            <h3 class="font-bold text-gray-800">\{\{ store.name \}\}</h3>\
+                            <p class="text-xs text-gray-500 mt-1 max-w-[200px]">\{\{ store.address \}\}</p>\
+                        </div>\
+                        <button @click="openGoogleMaps(store.query)" class="bg-orange-100 text-orange-600 p-2 rounded-full hover:bg-orange-200 transition">\
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">\
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />\
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />\
+                            </svg>\
+                        </button>\
+                    </div>\
+                </div>\
+                \
+                <div class="text-center mt-6">\
+                     <button @click="openCurrentLocation" class="text-gray-500 underline text-sm">\
+                        
+\f1 \'a6\'62\'a6\'61\'b9\'cf\'a4\'57\'c5\'e3\'a5\'dc\'a7\'da\'b2\'7b\'a6\'62\'aa\'ba\'a6\'ec\'b8\'6d
+\f0 \
+                     </button>\
+                </div>\
+            </div>\
+\
+        </main>\
+\
+        <nav class="fixed bottom-0 w-full max-w-[450px] bg-white border-t border-gray-200 flex justify-around py-3 z-30 pb-safe">\
+            <button @click="currentTab = 'schedule'" :class="['flex flex-col items-center', currentTab === 'schedule' ? 'text-amber-500' : 'text-gray-400']">\
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">\
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />\
+                </svg>\
+                <span class="text-xs mt-1">
+\f1 \'a6\'e6\'b5\'7b
+\f0 </span>\
+            </button>\
+            <button @click="currentTab = 'finance'" :class="['flex flex-col items-center', currentTab === 'finance' ? 'text-amber-500' : 'text-gray-400']">\
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">\
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />\
+                </svg>\
+                <span class="text-xs mt-1">
+\f1 \'b0\'4f\'b1\'62
+\f0 </span>\
+            </button>\
+            <button @click="currentTab = 'map'" :class="['flex flex-col items-center', currentTab === 'map' ? 'text-amber-500' : 'text-gray-400']">\
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">\
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />\
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />\
+                </svg>\
+                <span class="text-xs mt-1">Hermes</span>\
+            </button>\
+        </nav>\
+    </div>\
+</div>\
+\
+<script>\
+    const \{ createApp, ref, computed \} = Vue;\
+\
+    // --- 
+\f1 \'bc\'c6\'be\'da\'b0\'cf
+\f0  (
+\f1 \'a5\'69\'aa\'bd\'b1\'b5\'ad\'d7\'a7\'ef\'b3\'6f\'b8\'cc
+\f0 ) ---\
+    const itineraryData = [\
+        \{ shortDate: '12/24', theme: '
+\f1 \'a5\'ad\'a6\'77\'a9\'5d
+\f0  - 
+\f1 \'b6\'c7\'b2\'ce\'bb\'50\'b2\'7b\'a5\'4e
+\f0 ', tips: 'N\'92EX
+\f1 \'b2\'bc\'bb\'dd\'b9\'77\'ad\'71\'a1\'46
+\f0 Loft
+\f1 \'b6\'52\'c2\'a7\'aa\'ab\'a1\'43
+\f0 ', \
+          schedule: [\
+            \{ time: '06:55', title: '
+\f1 \'a9\'e8\'b9\'46\'a6\'a8\'a5\'d0\'be\'f7\'b3\'f5
+\f0 ', location: '
+\f1 \'a6\'a8\'a5\'d0\'b0\'ea\'bb\'da\'be\'f7\'b3\'f5
+\f0 ', weather: '10\'b0C', note: '
+\f1 \'b4\'ab
+\f0 JR Pass/N\\'EX' \},\
+            \{ time: '09:30', title: 'Hotel Gracery Check-in', location: 'Hotel Gracery Shinjuku', weather: '12\'b0C', note: '
+\f1 \'a9\'f1\'a6\'e6\'a7\'f5
+\f0 ' \},\
+            \{ time: '11:30', title: '
+\f1 \'b2\'4c\'af\'f3\'a6\'78
+\f0  & 
+\f1 \'b9\'70\'aa\'f9
+\f0 ', location: '
+\f1 \'b2\'4c\'af\'f3\'a6\'78
+\f0 ', weather: '13\'b0C', note: '
+\f1 \'a4\'c8\'c0\'5c
+\f0 : 
+\f1 \'c0\'6e\'bd\'b5\'a9\'d4\'c4\'d1
+\f0 ' \},\
+            \{ time: '14:30', title: '
+\f1 \'a9\'fa\'aa\'76\'af\'ab\'ae\'63\'a5\'7e\'ad\'62
+\f0 ', location: '
+\f1 \'a9\'fa\'aa\'76\'af\'ab\'ae\'63
+\f0 ', weather: '12\'b0C', note: '
+\f1 \'b8\'74\'bd\'cf\'b4\'b2\'a8\'42
+\f0 ' \},\
+            \{ time: '18:00', title: '
+\f1 \'a4\'bb\'a5\'bb\'a4\'ec
+\f0  Hills 
+\f1 \'bf\'4f\'b9\'a2
+\f0 ', location: 'Roppongi Hills', weather: '9\'b0C', note: '
+\f1 \'b1\'df\'c0\'5c
+\f0 : Teppanyaki' \},\
+          ], backups: ['
+\f1 \'aa\'46\'a8\'ca\'c5\'4b\'b6\'f0
+\f0 ', '
+\f1 \'b7\'73\'b1\'4a\'b1\'73\'ad\'62
+\f0 '] \},\
+        \{ shortDate: '12/25', theme: '
+\f1 \'b8\'74\'bd\'cf\'b8\'60
+\f0  - 
+\f1 \'aa\'ed\'b0\'d1\'b9\'44\'c1\'ca\'aa\'ab
+\f0 ', tips: '
+\f1 \'c1\'d7\'b6\'7d\'c0\'df\'a8\'a6
+\f0 Sky (
+\f1 \'b1\'c6
+\f0 Day8)
+\f1 \'a1\'46\'aa\'ed\'b0\'d1\'b9\'44
+\f0 Hermes
+\f1 \'ba\'58\'c4\'a5\'a9\'b1\'a1\'43
+\f0 ', \
+          schedule: [\
+            \{ time: '10:00', title: '
+\f1 \'aa\'ed\'b0\'d1\'b9\'44
+\f0  / 
+\f1 \'ad\'ec\'b1\'4a
+\f0 ', location: 'Omotesando Hills', weather: '11\'b0C', note: '
+\f1 \'b5\'f3\'c0\'59\'bf\'4f\'b9\'a2\'a5\'b4\'a5\'64
+\f0 ' \},\
+            \{ time: '12:00', title: '
+\f1 \'a6\'cb\'a4\'55\'b3\'71\'b1\'bd\'b3\'66
+\f0 ', location: 'Takeshita Street', weather: '13\'b0C', note: '
+\f1 \'a4\'c8\'c0\'5c
+\f0 : 
+\f1 \'b3\'be\'b6\'51\'b1\'da
+\f0 ' \},\
+            \{ time: '16:00', title: '
+\f1 \'aa\'46\'a8\'ca\'b4\'b8\'aa\'c5\'b6\'f0
+\f0 ', location: 'Tokyo Skytree', weather: '10\'b0C', note: '
+\f1 \'b1\'df\'c0\'5c
+\f0 : 
+\f1 \'b9\'d8\'a5\'71\'a4\'54\'ac\'4e
+\f0 ' \},\
+          ], backups: ['
+\f1 \'b7\'73\'b1\'4a\'a5\'ec\'b6\'d5\'a4\'a6
+\f0 ', '
+\f1 \'c0\'df\'a8\'a6
+\f0 PARCO'] \},\
+        \{ shortDate: '12/26', theme: '
+\f1 \'aa\'65\'a4\'66\'b4\'f2
+\f0  - 
+\f1 \'b7\'c5\'ac\'75\'c0\'f8\'c2\'a1
+\f0 ', tips: '
+\f1 \'b7\'73\'b1\'4a\'af\'b8\'b6\'52\'ab\'4b\'b7\'ed\'a1\'46\'a4\'d1\'ae\'f0
+\f0 APP
+\f1 \'bd\'54\'bb\'7b\'b4\'49\'a4\'68\'a4\'73\'af\'e0\'a8\'a3\'ab\'d7\'a1\'43
+\f0 ', \
+          schedule: [\
+            \{ time: '09:00', title: '
+\f1 \'b4\'49\'a4\'68\'a6\'5e\'b9\'43
+\f0  (
+\f1 \'ab\'65\'a9\'b9\'aa\'65\'a4\'66\'b4\'f2
+\f0 )', location: 'Shinjuku Station', weather: '4\'b0C', note: '
+\f1 \'a8\'ae\'b5\'7b\'ac\'f9
+\f0 2
+\f1 \'a4\'70\'ae\'c9
+\f0 ' \},\
+            \{ time: '14:00', title: '
+\f1 \'a6\'e8\'b4\'f2\'c0\'f8\'c2\'a1\'a4\'a7\'a8\'bd\'ae\'da\'b3\'f5
+\f0 ', location: 'Saiko Iyashi-no-Sato Nenba', weather: '6\'b0C', note: '
+\f1 \'a6\'58\'b4\'78\'a7\'f8\'ad\'b7\'b1\'a1
+\f0 ' \},\
+            \{ time: '17:30', title: 'Fuji Lake Hotel', location: 'Fuji Lake Hotel', weather: '2\'b0C', note: '
+\f1 \'a4\'40\'aa\'79\'a4\'47\'ad\'b9
+\f0  
+\f1 \'b7\'c5\'ac\'75
+\f0 ' \},\
+          ], backups: ['
+\f1 \'ad\'b5\'bc\'d6\'b2\'b0\'a4\'a7\'b4\'cb
+\f0 ', '
+\f1 \'b4\'49\'a4\'68\'ab\'e6\'bc\'d6\'b6\'e9
+\f0 '] \},\
+        \{ shortDate: '12/27', theme: '
+\f1 \'b4\'49\'a4\'68\'a4\'73
+\f0  - 
+\f1 \'b8\'67\'a8\'e5\'b5\'f8\'a8\'a4
+\f0 ', tips: '
+\f1 \'af\'b2\'b3\'e6\'a8\'ae\'c0\'f4\'b4\'f2\'a1\'46\'a7\'d4\'b3\'a5\'a4\'4b\'ae\'fc\'a4\'48\'a6\'68\'a6\'ad\'a5\'68\'a1\'43
+\f0 ', \
+          schedule: [\
+            \{ time: '09:00', title: '
+\f1 \'a7\'d4\'b3\'a5\'a4\'4b\'ae\'fc
+\f0 ', location: 'Oshino Hakkai', weather: '5\'b0C', note: '
+\f1 \'b4\'49\'a4\'68\'a4\'73\'ac\'75\'a4\'f4
+\f0 ' \},\
+            \{ time: '13:00', title: '
+\f1 \'b7\'73\'ad\'dc\'a4\'73\'b2\'4c\'b6\'a1\'a4\'bd\'b6\'e9
+\f0 ', location: 'Chureito Pagoda', weather: '7\'b0C', note: '
+\f1 \'a9\'be\'c6\'46\'b6\'f0\'a5\'b2\'a9\'e7
+\f0 ' \},\
+            \{ time: '15:30', title: '
+\f1 \'a4\'d1\'a4\'57\'a4\'73\'a4\'bd\'b6\'e9\'c6\'6c\'a8\'ae
+\f0 ', location: 'Mt. Fuji Panoramic Ropeway', weather: '6\'b0C', note: '
+\f1 \'a5\'fe\'b4\'ba\'b4\'49\'a4\'68
+\f0 ' \},\
+          ], backups: ['
+\f1 \'aa\'65\'a4\'66\'b4\'f2\'b9\'43\'c4\'fd\'b2\'ee
+\f0 ', '
+\f1 \'ab\'43\'a4\'ec\'ad\'ec\'be\'f0\'ae\'fc
+\f0 '] \},\
+        \{ shortDate: '12/28', theme: '
+\f1 \'bd\'63\'ae\'da
+\f0  - 
+\f1 \'ae\'fc\'b8\'e9\'b2\'ee
+\f0 ', tips: '
+\f1 \'ae\'fc\'b8\'e9\'b2\'ee\'bf\'ef\'a4\'c8\'ab\'e1\'af\'5a\'a1\'46\'b1\'73\'a6\'75\'a5\'b2\'b6\'52\'a1\'43
+\f0 ', \
+          schedule: [\
+            \{ time: '09:00', title: '
+\f1 \'ab\'65\'a9\'b9\'bd\'63\'ae\'da
+\f0 ', location: 'Hakone-Yumoto Station', weather: '8\'b0C', note: '
+\f1 \'a4\'da\'a4\'68\'b8\'67\'b1\'73\'b7\'b5\'b3\'f5
+\f0 ' \},\
+            \{ time: '12:00', title: '
+\f1 \'bd\'63\'ae\'da\'af\'ab\'aa\'c0
+\f0  (
+\f1 \'a4\'f4\'a4\'a4\'b3\'be\'a9\'7e
+\f0 )', location: 'Hakone Shrine', weather: '9\'b0C', note: '
+\f1 \'a5\'b4\'a5\'64\'bc\'f6\'c2\'49
+\f0 ' \},\
+            \{ time: '14:30', title: '
+\f1 \'c4\'aa\'a4\'a7\'b4\'f2\'ae\'fc\'b8\'e9\'b2\'ee
+\f0 ', location: 'Togendai Port', weather: '8\'b0C', note: '
+\f1 \'b4\'f2\'a4\'57\'b9\'43\'c4\'fd
+\f0 ' \},\
+            \{ time: '17:30', title: 'Yushintei Ryokan', location: 'Hakone Yushintei', weather: '5\'b0C', note: '
+\f1 \'b7\'c5\'ac\'75\'b1\'df\'c0\'5c
+\f0 ' \},\
+          ], backups: ['
+\f1 \'a4\'70\'af\'46\'b6\'e9
+\f0 ', '
+\f1 \'ac\'c1\'bc\'fe\'a4\'a7\'b4\'cb
+\f0 '] \},\
+        \{ shortDate: '12/29', theme: '
+\f1 \'a4\'6a\'af\'46\'a8\'a6
+\f0  - 
+\f1 \'aa\'f0\'a6\'5e\'aa\'46\'a8\'ca
+\f0 ', tips: '
+\f1 \'a4\'6a\'af\'46\'a8\'a6\'ad\'b7\'a4\'6a\'ab\'4f\'b7\'78\'a1\'46\'b1\'df\'c0\'5c\'a9\'4d\'a4\'fb\'b9\'d8\'b3\'df\'bf\'4e\'a1\'43
+\f0 ', \
+          schedule: [\
+            \{ time: '09:00', title: '
+\f1 \'a4\'6a\'af\'46\'a8\'a6\'c6\'6c\'a8\'ae
+\f0 ', location: 'Owakudani', weather: '6\'b0C', note: '
+\f1 \'a6\'59\'b6\'c2\'b3\'4a\'a9\'b5\'b9\'d8
+\f0 ' \},\
+            \{ time: '13:30', title: '
+\f1 \'ae\'f6\'ba\'a9\'af\'53\'a7\'d6\'a6\'5e\'b7\'73\'b1\'4a
+\f0 ', location: 'Hakone-Yumoto Station', weather: '10\'b0C', note: '
+\f1 \'b5\'ce\'be\'41\'a6\'5e\'b5\'7b
+\f0 ' \},\
+            \{ time: '18:00', title: '
+\f1 \'a4\'48\'a7\'ce\'cb\'6d\'a4\'b5\'a5\'62
+\f0 ', location: 'Ningyocho Imahan Shinjuku', weather: '11\'b0C', note: '
+\f1 \'b3\'bb\'af\'c5\'b9\'d8\'b3\'df\'bf\'4e
+\f0 ' \},\
+          ], backups: ['
+\f1 \'bd\'63\'ae\'da\'ac\'fc\'b3\'4e\'c0\'5d
+\f0 ', '
+\f1 \'b1\'73\'b7\'b5\'b3\'f5
+\f0 Outlet'] \},\
+        \{ shortDate: '12/30', theme: '
+\f1 \'f1\'54\'ad\'dc
+\f0  - 
+\f1 \'a5\'6a\'b3\'a3\'bb\'50\'ae\'fc
+\f0 ', tips: '
+\f1 \'a6\'bf\'a4\'a7\'b9\'71\'a4\'40\'a4\'e9\'a8\'e9\'a1\'46\'b6\'52\'f1\'54\'ad\'dc\'bb\'e6\'a1\'43
+\f0 ', \
+          schedule: [\
+            \{ time: '10:00', title: '
+\f1 \'c5\'62\'a9\'a3\'a4\'4b\'bc\'6e\'ae\'63
+\f0 ', location: 'Tsurugaoka Hachimangu', weather: '12\'b0C', note: '
+\f1 \'a4\'70\'cb\'6d\'b3\'71\'b3\'7d\'b5\'f3
+\f0 ' \},\
+            \{ time: '12:30', title: '
+\f1 \'b0\'aa\'bc\'77\'b0\'7c\'a4\'6a\'a6\'f2
+\f0 ', location: 'Kotoku-in', weather: '13\'b0C', note: '
+\f1 \'aa\'f8\'a8\'a6\'a6\'78\'a4\'5d\'a6\'62\'aa\'fe\'aa\'f1
+\f0 ' \},\
+            \{ time: '15:00', title: '
+\f1 \'f1\'54\'ad\'dc\'b0\'aa\'ae\'d5\'ab\'65
+\f0 ', location: 'Kamakurakokomae Station', weather: '12\'b0C', note: '
+\f1 \'c4\'e9\'c4\'78\'b0\'aa\'a4\'e2\'a5\'ad\'a5\'e6\'b9\'44
+\f0 ' \},\
+          ], backups: ['
+\f1 \'a6\'bf\'a4\'a7\'ae\'71\'a4\'f4\'b1\'da\'c0\'5d
+\f0 ', '
+\f1 \'b3\'f8\'b0\'ea\'a6\'78
+\f0 '] \},\
+        \{ shortDate: '12/31', theme: '
+\f1 \'b8\'f3\'a6\'7e
+\f0  - 
+\f1 \'c0\'df\'a8\'a6\'bb\'50\'c5\'4b\'b6\'f0
+\f0 ', tips: 'Shibuya Sky 
+\f1 \'b9\'77\'ac\'f9\'a4\'e9\'b8\'a8\'b3\'f5\'a1\'46\'aa\'60\'b7\'4e\'b2\'d7\'b9\'71\'ae\'c9\'b6\'a1\'a1\'43
+\f0 ', \
+          schedule: [\
+            \{ time: '10:00', title: '
+\f1 \'c0\'df\'a8\'a6
+\f0  Scramble Square', location: 'Shibuya Scramble Square', weather: '11\'b0C', note: '
+\f1 \'b3\'cc\'ab\'e1\'b8\'c9\'b3\'66
+\f0 ' \},\
+            \{ time: '16:00', title: 'Shibuya Sky', location: 'Shibuya Sky', weather: '9\'b0C', note: '
+\f1 \'b5\'b4\'ac\'fc\'a9\'5d\'b4\'ba
+\f0 ' \},\
+            \{ time: '23:00', title: '
+\f1 \'bc\'57\'a4\'57\'a6\'78\'b8\'f3\'a6\'7e
+\f0 ', location: 'Zojoji Temple', weather: '5\'b0C', note: '
+\f1 \'aa\'46\'a8\'ca\'c5\'4b\'b6\'f0\'a4\'55\'ad\'cb\'bc\'c6
+\f0 ' \},\
+          ], backups: ['
+\f1 \'aa\'46\'a8\'ca\'a5\'a8\'b3\'4a
+\f0 ', '
+\f1 \'a5\'78\'b3\'f5
+\f0 '] \},\
+        \{ shortDate: '01/01', theme: '
+\f1 \'b7\'73\'a6\'7e
+\f0  - 
+\f1 \'bb\'c8\'ae\'79\'bb\'50\'c2\'6b\'b3\'7e
+\f0 ', tips: '
+\f1 \'b7\'6d\'ba\'d6\'b3\'55\'ad\'6e\'a6\'ad\'a1\'46\'be\'f7\'b3\'f5\'a7\'4b\'b5\'7c\'a9\'b1\'af\'64\'ae\'c9\'b6\'a1\'a1\'43
+\f0 ', \
+          schedule: [\
+            \{ time: '10:00', title: '
+\f1 \'bb\'c8\'ae\'79
+\f0  Hermes', location: 'Hermes Ginza', weather: '10\'b0C', note: '
+\f1 \'b7\'73\'a6\'7e\'b0\'d1\'ab\'f4
+\f0 /
+\f1 \'ba\'d6\'b3\'55
+\f0 ' \},\
+            \{ time: '14:00', title: '
+\f1 \'ab\'65\'a9\'b9\'a6\'a8\'a5\'d0\'be\'f7\'b3\'f5
+\f0 ', location: 'Narita Airport', weather: '11\'b0C', note: 'N\'92EX' \},\
+            \{ time: '17:00', title: '
+\f1 \'be\'f7\'b3\'f5\'a7\'4b\'b5\'7c\'a9\'b1
+\f0 ', location: 'Narita Airport Terminal 2', weather: '9\'b0C', note: '
+\f1 \'b3\'cc\'ab\'e1\'bd\'c4\'a8\'eb
+\f0 ' \},\
+          ], backups: ['
+\f1 \'aa\'46\'a8\'ca\'a8\'ae\'af\'b8
+\f0 ', '
+\f1 \'a4\'57\'b3\'a5\'a4\'bd\'b6\'e9
+\f0 '] \},\
+    ];\
+\
+    const hermesStoresData = [\
+        \{ name: 'Hermes 
+\f1 \'bb\'c8\'ae\'79\'a9\'b1
+\f0 ', address: '
+\f1 \'bb\'c8\'ae\'79\'b3\'cc\'bb\'f4\'a5\'fe\'ba\'58\'c4\'a5\'a9\'b1
+\f0 ', query: 'Hermes Ginza Maison' \},\
+        \{ name: 'Hermes 
+\f1 \'aa\'ed\'b0\'d1\'b9\'44
+\f0 ', address: '
+\f1 \'ae\'c9\'a9\'7c\'b5\'f3\'b0\'cf\'ba\'58\'c4\'a5\'a9\'b1
+\f0 ', query: 'Hermes Omotesando' \},\
+        \{ name: 'Hermes 
+\f1 \'a5\'ec\'b6\'d5\'a4\'a6\'b7\'73\'b1\'4a
+\f0 ', address: '
+\f1 \'a6\'ca\'b3\'66\'a4\'bd\'a5\'71\'a4\'ba\'a1\'41\'b3\'66\'b7\'bd\'a6\'68
+\f0 ', query: 'Hermes Isetan Shinjuku' \},\
+        \{ name: 'Hermes 
+\f1 \'a4\'e9\'a5\'bb\'be\'f4\'b0\'aa\'ae\'71\'ab\'ce
+\f0 ', address: '
+\f1 \'b8\'67\'a8\'e5\'a6\'d1\'a9\'b1\'aa\'5e\'b3\'f2
+\f0 ', query: 'Hermes Nihombashi Takashimaya' \},\
+        \{ name: 'Hermes 
+\f1 \'a6\'a8\'a5\'d0\'be\'f7\'b3\'f5
+\f0  T2', address: '
+\f1 \'a7\'4b\'b5\'7c\'a1\'41\'b3\'cc\'ab\'e1\'be\'f7\'b7\'7c
+\f0 ', query: 'Hermes Narita Airport Terminal 2' \},\
+    ];\
+\
+    createApp(\{\
+        setup() \{\
+            const currentTab = ref('schedule');\
+            const currentDayIndex = ref(0);\
+            const itinerary = ref(itineraryData);\
+            const hermesStores = ref(hermesStoresData);\
+            \
+            // 
+\f1 \'b0\'4f\'b1\'62
+\f0 \
+            const jpyInput = ref(null);\
+            const exchangeRate = 0.052;\
+            const expenses = ref([\
+                \{ desc: 'N\'92EX 
+\f1 \'b9\'77\'ad\'71
+\f0 ', currency: 'JPY', amt: 3000 \},\
+                \{ desc: '
+\f1 \'c0\'6e\'bd\'b5\'a9\'d4\'c4\'d1
+\f0 ', currency: 'JPY', amt: 1200 \},\
+                \{ desc: '
+\f1 \'c2\'f8\'aa\'ab
+\f0  (HKD)', currency: 'HKD', amt: 200 \}\
+            ]);\
+\
+            const currentDay = computed(() => itinerary.value[currentDayIndex.value]);\
+\
+            const convertedHKD = computed(() => \{\
+                if (!jpyInput.value) return 0;\
+                return (jpyInput.value * exchangeRate).toFixed(1);\
+            \});\
+\
+            const totalExpense = computed(() => \{\
+                let total = 0;\
+                expenses.value.forEach(e => \{\
+                    if (e.currency === 'JPY') total += e.amt * exchangeRate;\
+                    else total += e.amt;\
+                \});\
+                return total.toFixed(1);\
+            \});\
+\
+            const addExpense = () => \{\
+                const desc = prompt("
+\f1 \'ae\'f8\'b6\'4f\'b6\'b5\'a5\'d8
+\f0  (
+\f1 \'a8\'d2\'a6\'70
+\f0 : 
+\f1 \'b6\'52\'a4\'f4
+\f0 ):");\
+                if (!desc) return;\
+                const amt = parseFloat(prompt("
+\f1 \'aa\'f7\'c3\'42
+\f0 :"));\
+                const curr = prompt("
+\f1 \'b9\'f4\'ba\'d8
+\f0  (JPY 
+\f1 \'a9\'ce
+\f0  HKD):", "JPY");\
+                if (desc && amt) \{\
+                    expenses.value.unshift(\{ desc, currency: curr.toUpperCase(), amt \});\
+                \}\
+            \};\
+\
+            // 
+\f1 \'ae\'d6\'a4\'df\'a5\'5c\'af\'e0\'a1\'47\'b6\'7d\'b1\'d2
+\f0  Google Maps (
+\f1 \'a4\'77\'ad\'d7\'b4\'5f\'a1\'49
+\f0 )\
+            const openGoogleMaps = (locationName) => \{\
+                const query = encodeURIComponent(locationName);\
+                // 
+\f1 \'a5\'bf\'bd\'54\'aa\'ba
+\f0  Google Maps 
+\f1 \'b7\'6a\'b4\'4d\'ba\'f4\'a7\'7d
+\f0 \
+                window.open(`https://maps.google.com/search?q=$\{query\}`, '_blank');\
+            \};\
+\
+            const openCurrentLocation = () => \{\
+                // 
+\f1 \'a5\'bf\'bd\'54\'aa\'ba
+\f0  Google Maps 
+\f1 \'be\'c9\'af\'e8\'a8\'ec\'b7\'ed\'ab\'65\'a6\'ec\'b8\'6d\'ba\'f4\'a7\'7d
+\f0 \
+                window.open('https://maps.google.com/search?q=my+location', '_blank');\
+            \};\
+            \
+            const getWeatherIcon = (tempStr) => \{\
+                const temp = parseInt(tempStr);\
+                if (temp <= 5) return '
+\f2 \uc0\u10052 \u65039 
+\f0 '; // 
+\f1 \'a7\'4e
+\f0 \
+                if (temp <= 12) return '
+\f2 \uc0\u9925 
+\f0 '; // 
+\f1 \'b2\'44
+\f0 \
+                if (temp > 12) return '
+\f2 \uc0\u9728 \u65039 
+\f0 '; // 
+\f1 \'b7\'78
+\f0 \
+                return '
+\f2 \uc0\u55356 \u57124 \u65039 
+\f0 ';\
+            \};\
+\
+            return \{\
+                currentTab, currentDayIndex, currentDay, itinerary,\
+                hermesStores, jpyInput, convertedHKD, expenses, totalExpense,\
+                addExpense, openGoogleMaps, openCurrentLocation, getWeatherIcon\
+            \};\
+        \}\
+    \}).mount('#app');\
+</script>\
+</body>\
+</html>}
